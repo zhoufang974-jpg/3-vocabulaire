@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocabulaire de la leçon 3 - Cartes flash chinois-français</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+        }
+        body {
+            background-color: #f5f5f5;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .title {
+            text-align: center;
+            color: #2d3748;
+            margin: 30px 0;
+            font-size: 32px;
+            font-weight: 600;
+        }
+        .control {
+            text-align: center;
+            margin-bottom: 30px;
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        .btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 8px;
+            background-color: #38b2ac;
+            color: white;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background-color 0.3s;
+        }
+        .btn:hover {
+            background-color: #319795;
+        }
+        .card-container {
+            width: 100%;
+            max-width: 600px;
+            height: 400px;
+            position: relative;
+            margin-bottom: 30px;
+        }
+        .card {
+            perspective: 1500px;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            border-radius: 16px;
+        }
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            text-align: center;
+        }
+        .card-front {
+            background-color: #4299e1;
+            color: white;
+        }
+        .card-back {
+            background-color: white;
+            color: #333;
+            transform: rotateY(180deg);
+            border: 2px solid #eee;
+        }
+        .hanzi {
+            font-size: 64px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .pinyin {
+            font-size: 28px;
+            color: #4a5568;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        .french {
+            font-size: 24px;
+            color: #2d3748;
+            line-height: 1.6;
+            font-style: italic;
+        }
+        .nav-buttons {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .nav-btn {
+            padding: 10px 30px;
+            border: none;
+            border-radius: 8px;
+            background-color: #4299e1;
+            color: white;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background-color 0.3s;
+        }
+        .nav-btn:disabled {
+            background-color: #cbd5e0;
+            cursor: not-allowed;
+        }
+        .nav-btn:hover:not(:disabled) {
+            background-color: #3182ce;
+        }
+        .counter {
+            color: #718096;
+            font-size: 18px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <h1 class="title">Vocabulaire de la leçon 3</h1>
+    <div class="control">
+        <button class="btn" id="flipBtn">Retourner la carte</button>
+        <button class="btn" id="shuffleBtn">Mélanger l'ordre</button>
+    </div>
+    <div class="card-container">
+        <div class="card" id="currentCard">
+            <div class="card-inner">
+                <div class="card-front">
+                    <div class="hanzi" id="cardHanzi"></div>
+                </div>
+                <div class="card-back">
+                    <div class="pinyin" id="cardPinyin"></div>
+                    <div class="french" id="cardFrench"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="nav-buttons">
+        <button class="nav-btn" id="prevBtn" disabled>Précédent</button>
+        <button class="nav-btn" id="nextBtn">Suivant</button>
+    </div>
+    <div class="counter" id="cardCounter">1 / 45</div>
+
+    <script>
+        // 第三课生词数据（拼音+法语翻译）
+        const originalVocabData = [
+            { hanzi: "最近", pinyin: "zuìjìn", french: "récemment" },
+            { hanzi: "计划", pinyin: "jìhuà", french: "le plan / planifier" },
+            { hanzi: "运动", pinyin: "yùndòng", french: "le sport / faire du sport" },
+            { hanzi: "主意", pinyin: "zhǔyi", french: "l'idée" },
+            { hanzi: "菜", pinyin: "cài", french: "le plat / le légume" },
+            { hanzi: "饭", pinyin: "fàn", french: "le repas / le riz cuit" },
+            { hanzi: "问题", pinyin: "wèntí", french: "le problème / la question" },
+            { hanzi: "小时", pinyin: "xiǎoshí", french: "l'heure" },
+            { hanzi: "周", pinyin: "zhōu", french: "la semaine" },
+            { hanzi: "每", pinyin: "měi", french: "chaque / tous les" },
+            { hanzi: "早上", pinyin: "zǎoshang", french: "le matin" },
+            { hanzi: "中午", pinyin: "zhōngwǔ", french: "midi" },
+            { hanzi: "下午", pinyin: "xiàwǔ", french: "l'après-midi" },
+            { hanzi: "晚上", pinyin: "wǎnshang", french: "le soir" },
+            { hanzi: "周末", pinyin: "zhōumò", french: "le week-end" },
+            { hanzi: "做", pinyin: "zuò", french: "faire" },
+            { hanzi: "学", pinyin: "xué", french: "apprendre / étudier" },
+            { hanzi: "听", pinyin: "tīng", french: "écouter" },
+            { hanzi: "说", pinyin: "shuō", french: "parler / dire" },
+            { hanzi: "读", pinyin: "dú", french: "lire" },
+            { hanzi: "写", pinyin: "xiě", french: "écrire" },
+            { hanzi: "想", pinyin: "xiǎng", french: "penser / vouloir" },
+            { hanzi: "教", pinyin: "jiào", french: "enseigner" },
+            { hanzi: "帮", pinyin: "bāng", french: "aider" },
+            { hanzi: "难", pinyin: "nán", french: "difficile" },
+            { hanzi: "好吃", pinyin: "hǎochī", french: "délicieux" },
+            { hanzi: "容易", pinyin: "róngyì", french: "facile" },
+            { hanzi: "高兴", pinyin: "gāoxìng", french: "heureux / content" },
+            { hanzi: "很", pinyin: "hěn", french: "très" },
+            { hanzi: "挺", pinyin: "tǐng", french: "assez / plutôt" },
+            { hanzi: "非常", pinyin: "fēicháng", french: "très / extrêmement" },
+            { hanzi: "太", pinyin: "tài", french: "trop / très" },
+            { hanzi: "别", pinyin: "bié", french: "ne pas / ne...pas" },
+            { hanzi: "对了", pinyin: "duìle", french: "ah oui / d'ailleurs" },
+            { hanzi: "一定", pinyin: "yídìng", french: "certainement / absolument" },
+            { hanzi: "担心", pinyin: "dānxīn", french: "s'inquiéter" },
+            { hanzi: "学习", pinyin: "xuéxí", french: "étudier / apprendre" },
+            { hanzi: "爬山", pinyin: "páshān", french: "faire de l'alpinisme / escalader une montagne" },
+            { hanzi: "野餐", pinyin: "yěcān", french: "faire un pique-nique" },
+            { hanzi: "出发", pinyin: "chūfā", french: "partir / se mettre en route" },
+            { hanzi: "看见", pinyin: "kànjiàn", french: "voir / apercevoir" },
+            { hanzi: "什么", pinyin: "shénme", french: "quoi / quel" },
+            { hanzi: "哪儿(哪里)", pinyin: "nǎr(nǎlǐ)", french: "où" },
+            { hanzi: "谁", pinyin: "shuí", french: "qui" },
+            { hanzi: "怎么(怎样)", pinyin: "zěnme(zěnyàng)", french: "comment" },
+            { hanzi: "怎么样", pinyin: "zěnmeyàng", french: "comment ça va / comment" },
+            { hanzi: "什么时候", pinyin: "shénme shíhou", french: "quand" },
+            { hanzi: "几点", pinyin: "jǐdiǎn", french: "quelle heure" },
+            { hanzi: "哈哈", pinyin: "hāhā", french: "haha / rire" }
+        ];
+
+        // 全局变量
+        let vocabData = [...originalVocabData];
+        let currentIndex = 0;
+        const card = document.getElementById('currentCard');
+        const hanziElem = document.getElementById('cardHanzi');
+        const pinyinElem = document.getElementById('cardPinyin');
+        const frenchElem = document.getElementById('cardFrench');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const flipBtn = document.getElementById('flipBtn');
+        const shuffleBtn = document.getElementById('shuffleBtn');
+        const counterElem = document.getElementById('cardCounter');
+
+        // Fisher-Yates 洗牌算法
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        // 打乱顺序功能
+        function shuffleCards() {
+            vocabData = shuffleArray(originalVocabData);
+            currentIndex = 0;
+            resetCard();
+            updateCard();
+        }
+
+        // 更新卡片内容
+        function updateCard() {
+            const vocab = vocabData[currentIndex];
+            hanziElem.textContent = vocab.hanzi;
+            pinyinElem.textContent = vocab.pinyin;
+            frenchElem.textContent = vocab.french;
+            counterElem.textContent = `${currentIndex + 1} / ${vocabData.length}`;
+            
+            prevBtn.disabled = currentIndex === 0;
+            nextBtn.disabled = currentIndex === vocabData.length - 1;
+        }
+
+        // 翻转卡片
+        function toggleFlip() {
+            card.classList.toggle('flipped');
+        }
+
+        // 重置卡片正面
+        function resetCard() {
+            if (card.classList.contains('flipped')) {
+                card.classList.remove('flipped');
+            }
+        }
+
+        // 上一个卡片
+        function prevCard() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                resetCard();
+                updateCard();
+            }
+        }
+
+        // 下一个卡片
+        function nextCard() {
+            if (currentIndex < vocabData.length - 1) {
+                currentIndex++;
+                resetCard();
+                updateCard();
+            }
+        }
+
+        // 绑定事件
+        flipBtn.addEventListener('click', toggleFlip);
+        shuffleBtn.addEventListener('click', shuffleCards);
+        prevBtn.addEventListener('click', prevCard);
+        nextBtn.addEventListener('click', nextCard);
+        card.addEventListener('click', toggleFlip);
+
+        // 初始化
+        updateCard();
+    </script>
+</body>
+</html>
